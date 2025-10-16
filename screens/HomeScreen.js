@@ -1,105 +1,121 @@
-import React from 'react';
-import { StyleSheet, View, Text, TouchableOpacity, Image } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
+// VERSÃO APP
 
-function HomeScreen() {
-  const navigation = useNavigation();
+// import React, { useState, useEffect } from 'react';
+// import { View, Text, StyleSheet, Alert, Button } from 'react-native';
+// import { BarCodeScanner } from 'expo-barcode-scanner';
 
-  // Função para navegar para a tela de detalhes
-  const goToDetails = () => {
-    navigation.navigate('Details');
-  };
+// // "Banco de dados" simples
+// const produtos = [
+//   { code: '12345', descricao: 'Cadeira Grande', loja: 'Loja 02' },
+//   { code: '67890', descricao: 'Mesa Pequena', loja: 'Loja 01' },
+//   { code: '11111', descricao: 'Estante Média', loja: 'Loja 03' },
+// ];
+
+// export default function HomeScreen() {
+//   const [hasPermission, setHasPermission] = useState(null);
+//   const [scanned, setScanned] = useState(false);
+//   const [produtoAtual, setProdutoAtual] = useState(null);
+
+//   useEffect(() => {
+//     (async () => {
+//       const { status } = await BarCodeScanner.requestPermissionsAsync();
+//       setHasPermission(status === 'granted');
+//     })();
+//   }, []);
+
+//   const handleBarCodeScanned = ({ data }) => {
+//     setScanned(true);
+
+//     // Verifica se o produto existe
+//     const produto = produtos.find((p) => p.code === data);
+
+//     if (produto) {
+//       setProdutoAtual(produto);
+//     } else {
+//       Alert.alert('Produto não encontrado', `Código: ${data}`);
+//       setProdutoAtual(null);
+//     }
+//   };
+
+//   if (hasPermission === null) {
+//     return <Text>Solicitando permissão da câmera...</Text>;
+//   }
+//   if (hasPermission === false) {
+//     return <Text>Permissão da câmera negada.</Text>;
+//   }
+
+//   return (
+//     <View style={styles.container}>
+//       <BarCodeScanner
+//         onBarCodeScanned={scanned ? undefined : handleBarCodeScanned}
+//         style={StyleSheet.absoluteFillObject}
+//       />
+
+//       {produtoAtual && (
+//         <View style={styles.infoBox}>
+//           <Text style={styles.text}>Código: {produtoAtual.code}</Text>
+//           <Text style={styles.text}>Produto: {produtoAtual.descricao}</Text>
+//           <Text style={styles.text}>Loja: {produtoAtual.loja}</Text>
+//         </View>
+//       )}
+
+//       {scanned && (
+//         <Button title="Escanear novamente" onPress={() => setScanned(false)} />
+//       )}
+//     </View>
+//   );
+// }
+
+// const styles = StyleSheet.create({
+//   container: { flex: 1 },
+//   infoBox: {
+//     position: 'absolute',
+//     bottom: 100,
+//     left: 20,
+//     right: 20,
+//     padding: 20,
+//     backgroundColor: 'rgba(0,0,0,0.6)',
+//     borderRadius: 10,
+//   },
+//   text: { color: '#fff', fontSize: 18, marginBottom: 5 },
+// });
+
+
+// VERSÃO WEB - EXPO
+import React, { useState } from 'react';
+import BarcodeScannerComponent from 'react-qr-barcode-scanner';
+
+// "Banco de dados" de produtos
+const produtos = [
+  { code: '12345', descricao: 'Cadeira Grande', loja: 'Loja 02' },
+  { code: '67890', descricao: 'Mesa Pequena', loja: 'Loja 01' },
+  { code: '11111', descricao: 'Estante Média', loja: 'Loja 03' },
+];
+
+export default function HomeScreen() {
+  const [produtoAtual, setProdutoAtual] = useState(null);
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.heading}>Página Inicial</Text>
-      <Text style={styles.subHeading}>Desafios</Text>
+    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', marginTop: 50 }}>
+      <BarcodeScannerComponent
+        width={400}
+        height={400}
+        onUpdate={(err, result) => {
+          if (result) {
+            const produto = produtos.find((p) => p.code === result.text);
+            if (produto) setProdutoAtual(produto);
+            else alert(`Produto não encontrado! Código: ${result.text}`);
+          }
+        }}
+      />
 
-      {/* Botão para ir para a tela de detalhes */}
-      <TouchableOpacity style={styles.button} onPress={goToDetails}>
-        <Text>Ir para Detalhes</Text>
-      </TouchableOpacity>
-
-      <Text style={styles.subHeading}>Foco corporal</Text>
-
-      <View style={styles.imageContainer}>
-        {/* Componente reutilizável para exibir uma imagem com sombra e bordas arredondadas */}
-        <TouchableImage
-          source={require('../images/image-treino-01.png')}
-        />
-        <TouchableImage
-          source={require('../images/image-treino-02.png')}
-        />
-        <TouchableImage
-          source={require('../images/image-treino-03.png')}
-        />
-      </View>
-
-      <View style={styles.imageContainer}>
-        <TouchableImage
-          source={require('../images/image-foco-corporal-01.png')}
-        />
-        <TouchableImage
-          source={require('../images/image-foco-corporal-02.png')}
-        />
-      </View>
-    </View>
+      {produtoAtual && (
+        <div style={{ marginTop: 20, padding: 10, backgroundColor: '#eee', borderRadius: 5 }}>
+          <p><strong>Código:</strong> {produtoAtual.code}</p>
+          <p><strong>Produto:</strong> {produtoAtual.descricao}</p>
+          <p><strong>Loja:</strong> {produtoAtual.loja}</p>
+        </div>
+      )}
+    </div>
   );
 }
-
-// Componente reutilizável para exibir imagens com sombra e bordas arredondadas
-function TouchableImage({ source }) {
-  const navigation = useNavigation();
-
-  const goToDetails = () => {
-    navigation.navigate('Details');
-  };
-
-  return (
-    <TouchableOpacity onPress={goToDetails} style={styles.imageTouchable}>
-      <Image source={source} style={styles.image} />
-    </TouchableOpacity>
-  );
-}
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    padding: 16,
-  },
-  heading: {
-    fontSize: 20,
-    fontWeight: 'bold',
-  },
-  subHeading: {
-    fontSize: 14,
-    fontWeight: '900',
-    marginTop: 16,
-  },
-  button: {
-    backgroundColor: 'lightblue',
-    padding: 8,
-    marginTop: 8,
-    borderRadius: 5,
-  },
-  imageContainer: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginTop: 8,
-  },
-  imageTouchable: {
-    width: 200,
-    height: 200,
-    elevation: 5,
-    borderRadius: 15,
-    overflow: 'hidden',
-  },
-  image: {
-    flex: 1,
-    width: null,
-    height: null,
-    resizeMode: 'cover',
-  },
-});
-
-export default HomeScreen;
